@@ -48,7 +48,7 @@ install: check-env ## 安装项目依赖
 .PHONY: dev
 dev: install ## 启动开发模式 (热重载)
 	@echo "$(BLUE)启动 Tauri 开发模式...$(NC)"
-	pnpm run tauri:dev
+	WEBKIT_DISABLE_COMPOSITING_MODE=1 pnpm run tauri:dev
 
 # 仅前端开发
 .PHONY: dev-frontend
@@ -61,6 +61,8 @@ dev-frontend: install ## 仅启动前端开发服务器
 build: install ## 构建生产版本
 	@echo "$(BLUE)构建生产版本...$(NC)"
 	pnpm run tauri:build
+	@echo "$(BLUE)修复 Linux 打包环境变量...$(NC)"
+	cd src-tauri && ./scripts/fix-desktop-env.sh
 	@echo "$(GREEN)✓ 构建完成$(NC)"
 
 # 调试构建
@@ -68,6 +70,8 @@ build: install ## 构建生产版本
 build-debug: install ## 构建调试版本
 	@echo "$(BLUE)构建调试版本...$(NC)"
 	pnpm run tauri:build:debug
+	@echo "$(BLUE)修复 Linux 打包环境变量...$(NC)"
+	cd src-tauri && ./scripts/fix-desktop-env.sh
 	@echo "$(GREEN)✓ 调试构建完成$(NC)"
 
 # 代码检查
@@ -169,7 +173,7 @@ info: ## 显示项目信息
 .PHONY: quick-dev
 quick-dev: ## 快速开发 (跳过环境检查)
 	@echo "$(BLUE)快速启动开发模式...$(NC)"
-	pnpm run tauri:dev
+	WEBKIT_DISABLE_COMPOSITING_MODE=1 pnpm run tauri:dev
 
 # 监控模式
 .PHONY: watch

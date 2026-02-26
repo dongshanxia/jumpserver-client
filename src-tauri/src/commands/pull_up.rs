@@ -64,7 +64,9 @@ fn candidate_paths(is_dev: bool) -> Vec<PathBuf> {
         }
     } else {
         if let Ok(current_exe) = env::current_exe() {
+            log::info!("Current executable: {:?}", current_exe);
             if let Some(base) = current_exe.parent() {
+                log::info!("Parent directory: {:?}", base);
                 candidates.push(base.join("resources").join("bin").join(subdir).join(exe_name));
                 // macOS 打包：App.app/Contents/MacOS/ 下为运行目录
                 // 资源常在 App.app/Contents/Resources/
@@ -73,6 +75,23 @@ fn candidate_paths(is_dev: bool) -> Vec<PathBuf> {
                         let resources = contents.join("Resources").join("resources").join("bin");
                         candidates.push(resources.join(subdir).join(exe_name));
                     }
+                }
+                // Linux AppImage: 资源在 usr/lib/JumpServerClient/resources/bin/
+                if cfg!(target_os = "linux") {
+                    // 尝试从 AppImage 挂载点向上查找 usr/lib 目录
+                    // current_exe: /tmp/.mount_xxx/usr/bin/JumpServerClient
+                    // base: /tmp/.mount_xxx/usr/bin
+                    // 需要找到: /tmp/.mount_xxx/usr/lib/JumpServerClient/
+                    // 从 base (/tmp/.mount_xxx/usr/bin) 向上2层到挂载点 (/tmp/.mount_xxx)，然后加 usr/lib/...
+                    if let Some(tmp_mount) = base.parent().and_then(|p| p.parent()) {
+                        let path = tmp_mount.join("usr").join("lib").join("JumpServerClient").join("resources").join("bin").join(subdir).join(exe_name);
+                        log::info!("AppImage candidate path: {:?}", path);
+                        candidates.push(path);
+                    }
+                    // 也尝试系统安装路径 /usr/lib/JumpServerClient/
+                    let system_path = PathBuf::from("/usr/lib/JumpServerClient/resources/bin").join(subdir).join(exe_name);
+                    log::info!("System path candidate: {:?}", system_path);
+                    candidates.push(system_path);
                 }
             }
         }
@@ -83,6 +102,7 @@ fn candidate_paths(is_dev: bool) -> Vec<PathBuf> {
 
 fn resolve_executable(is_dev: bool) -> Option<PathBuf> {
     for p in candidate_paths(is_dev) {
+        log::info!("Checking path: {:?}, exists: {}", p, p.exists());
         if p.exists() && p.is_file() {
             return Some(p);
         }

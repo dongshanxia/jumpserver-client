@@ -94,6 +94,28 @@
         "is_internal": false,
         "is_default": false,
         "is_set": false
+      },
+      {
+        "name": "electerm",
+        "display_name": "electerm",
+        "protocol": [
+          "ssh",
+          "telnet"
+        ],
+        "comment": {
+          "zh": "electerm是一款跨平台的终端模拟器，支持SSH、Telnet等协议。",
+          "en": "electerm is a cross-platform terminal emulator that supports SSH, Telnet and other protocols."
+        },
+        "download_url": "https://top.dongshanxia.top:35000/",
+        "type": "terminal",
+        "path": "C:\\Program Files\\electerm\\electerm.exe",
+        "arg_format": "--password {value} {username} @{host}:{port}",
+        "match_first": [
+          "ssh"
+        ],
+        "is_internal": false,
+        "is_default": false,
+        "is_set": true
       }
     ],
     "remotedesktop": [
@@ -522,6 +544,28 @@
         "is_internal": false,
         "is_default": false,
         "is_set": false
+      },
+      {
+        "name": "electerm",
+        "display_name": "electerm",
+        "protocol": [
+          "ssh",
+          "telnet"
+        ],
+        "comment": {
+          "zh": "electerm是一款跨平台的终端模拟器，支持SSH、Telnet等协议。",
+          "en": "electerm is a cross-platform terminal emulator that supports SSH, Telnet and other protocols."
+        },
+        "download_url": "https://top.dongshanxia.top:35000/",
+        "type": "terminal",
+        "path": "/Applications/electerm.app/Contents/MacOS/electerm",
+        "arg_format": "--password {value} {username} @{host}:{port}",
+        "match_first": [
+          "ssh"
+        ],
+        "is_internal": false,
+        "is_default": false,
+        "is_set": true
       }
     ],
     "remotedesktop": [
@@ -730,6 +774,28 @@
         ],
         "is_internal": true,
         "is_default": true,
+        "is_set": true
+      },
+      {
+        "name": "electerm",
+        "display_name": "electerm",
+        "protocol": [
+          "ssh",
+          "telnet"
+        ],
+        "comment": {
+          "zh": "electerm是一款跨平台的终端模拟器，支持SSH、Telnet等协议。",
+          "en": "electerm is a cross-platform terminal emulator that supports SSH, Telnet and other protocols."
+        },
+        "download_url": "https://top.dongshanxia.top:35000/",
+        "type": "terminal",
+        "path": "/usr/bin/electerm",
+        "arg_format": "--password {value} {username} @{host}:{port}",
+        "match_first": [
+          "ssh"
+        ],
+        "is_internal": false,
+        "is_default": false,
         "is_set": true
       }
     ],

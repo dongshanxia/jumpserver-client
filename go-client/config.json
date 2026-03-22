@@ -110,9 +110,7 @@
         "type": "terminal",
         "path": "C:\\Program Files\\electerm\\electerm.exe",
         "arg_format": "--password {value} {username} @{host}:{port}",
-        "match_first": [
-          "ssh"
-        ],
+        "match_first": [],
         "is_internal": false,
         "is_default": false,
         "is_set": true
@@ -560,9 +558,7 @@
         "type": "terminal",
         "path": "/Applications/electerm.app/Contents/MacOS/electerm",
         "arg_format": "--password {value} {username} @{host}:{port}",
-        "match_first": [
-          "ssh"
-        ],
+        "match_first": [],
         "is_internal": false,
         "is_default": false,
         "is_set": true
@@ -791,9 +787,7 @@
         "type": "terminal",
         "path": "/usr/bin/electerm",
         "arg_format": "--password {value} {username} @{host}:{port}",
-        "match_first": [
-          "ssh"
-        ],
+        "match_first": [],
         "is_internal": false,
         "is_default": false,
         "is_set": true

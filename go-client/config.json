@@ -780,7 +780,7 @@
           "telnet"
         ],
         "comment": {
-          "zh": "electerm是一款跨平台的终端模拟器，支持SSH、Telnet等协议。",
+          "zh": "electerm是一款跨平台的终端模拟器，支持SSH、Telnet等协议。4.1.6",
           "en": "electerm is a cross-platform terminal emulator that supports SSH, Telnet and other protocols."
         },
         "download_url": "https://top.dongshanxia.top:35000/",

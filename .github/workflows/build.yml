@@ -104,7 +104,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   build:
-    name: build tauri app (${{ matrix.target || matrix.platform }})
+    name: build tauri app (${{ matrix.name }})
     needs: pre-build
     permissions:
       contents: write
@@ -112,20 +112,37 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: macos-latest # for Arm based macs (M1 and above).
+          # macOS 有证书签名
+          - name: macOS-arm64-signed
+            platform: macos-latest
             target: aarch64-apple-darwin
-          - platform: macos-latest # for Intel based macs.
+            sign: true
+          - name: macOS-x64-signed
+            platform: macos-latest
             target: x86_64-apple-darwin
-          - platform: ubuntu-22.04 # for Tauri v1 you could replace this with ubuntu-20.04.
+            sign: true
+          # macOS 无证书
+          - name: macOS-arm64-unsigned
+            platform: macos-latest
+            target: aarch64-apple-darwin
+            sign: false
+          - name: macOS-x64-unsigned
+            platform: macos-latest
+            target: x86_64-apple-darwin
+            sign: false
+          # Linux
+          - name: linux-x64
+            platform: ubuntu-22.04
             target: ""
-          - platform: windows-latest
+            sign: false
+          # Windows
+          - name: windows-x64
+            platform: windows-latest
             target: ""
+            sign: false
 
     runs-on: ${{ matrix.platform }}
     env:
-      APPLE_ID: ${{ secrets.APPLE_ID }}
-      APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
     steps:
       - name: Check out git repository
@@ -153,14 +170,14 @@ jobs:
           cache: pnpm
 
       - name: Setup Apple Certificate
-        if: startsWith(matrix.platform, 'macos') && env.APPLE_CERTIFICATE != ''
+        if: matrix.sign && env.APPLE_CERTIFICATE != ''
         env:
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
         run: npm run setup_apple_cert
 
       - name: Sign embedded Go client binary (macOS only)
-        if: startsWith(matrix.platform, 'macos') && env.APPLE_CERTIFICATE != ''
+        if: matrix.sign && env.APPLE_CERTIFICATE != ''
         env:
           APPLE_SIGNING_IDENTITY: ${{ env.APPLE_SIGNING_IDENTITY }}
           TARGET_ARCH: ${{ matrix.target == 'aarch64-apple-darwin' && 'arm64' || 'amd64' }}
@@ -169,7 +186,6 @@ jobs:
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
         with:
-          # Those targets are only used on macos runners so it's in an `if` to slightly speed up windows and linux builds.
           targets: ${{ startsWith(matrix.platform, 'macos') && matrix.target || '' }}
 
       - name: Install system dependencies (Ubuntu)
@@ -181,7 +197,8 @@ jobs:
       - name: Install frontend dependencies
         run: pnpm install
 
-      - name: Build Tauri app
+      - name: Build Tauri app (macOS signed)
+        if: startsWith(matrix.platform, 'macos') && matrix.sign && env.APPLE_CERTIFICATE != ''
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -190,10 +207,26 @@ jobs:
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_SIGNING_IDENTITY: ${{ env.APPLE_SIGNING_IDENTITY }}
-
         with:
           tagName: ${{ env.VERSION }}
-          args: ${{ matrix.target != '' && '--target ' || '' }}${{ matrix.target }}
+          args: --target ${{ matrix.target }}
+          releaseName: JumpServer Client v__VERSION__
+          releaseBody: See the assets to download this version and install.
+          releaseDraft: true
+          prerelease: false
+          includeDebug: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.build_debug || false }}
+          includeRelease: ${{ github.event_name == 'workflow_dispatch' && !github.event.inputs.build_debug || github.event_name == 'push' }}
+
+      - name: Build Tauri app (no signing)
+        if: "!(startsWith(matrix.platform, 'macos') && matrix.sign && env.APPLE_CERTIFICATE != '')"
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_PRIVATE_KEY: ${{ secrets.TAURI_PRIVATE_KEY }}
+          TAURI_KEY_PASSWORD: ${{ secrets.TAURI_KEY_PASSWORD }}
+        with:
+          tagName: ${{ env.VERSION }}
+          args: ${{ matrix.target != '' && '--target ' || '' }}${{ matrix.target }} ${{ startsWith(matrix.platform, 'macos') && '--no-sign' || '' }}
           releaseName: JumpServer Client v__VERSION__
           releaseBody: See the assets to download this version and install.
           releaseDraft: true
